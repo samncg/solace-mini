@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solace Mini case model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#121314,#ececec);--mute:light-dark(#585b61,#a0a4ab);--line:light-dark(#c8cacf,#2c2e33);--panel:light-dark(#f7f7f8,#1c1d20);--view:light-dark(#d9dbdf,#2a2c31);--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{padding:18px max(16px,3vw) 12px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:calc(100vh - 92px);min-height:460px;background:var(--view);overflow:hidden;touch-action:none}
+@media(max-width:900px){#view{height:72vh}}
+#view canvas{display:block}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lab{font:500 13px/1.2 Geist,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:3px 7px;border-radius:5px;white-space:nowrap}
+.lab.on{border-color:var(--acc);color:var(--acc)}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+#err{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:4px 20px 28px;overflow:auto;max-height:calc(100vh - 92px)}
+@media(max-width:900px){aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
+section{padding:16px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;min-height:44px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--panel)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-top:14px}
+.sl output{font-variant-numeric:tabular-nums;font-weight:500}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.sl small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.tg{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.tg label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.figs b{display:block;font-size:26px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute)}
+.figs .warn b{color:var(--acc)}
+#sel h3{margin:0;font-size:18px}
+#sel .dim{color:var(--mute);font-size:14px;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+#sel p{margin:0;font-size:15px}
+ol{margin:0;padding-left:20px}
+ol li{margin-bottom:10px;font-size:15px}
+ol li b{font-weight:600}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist button{font:inherit;font-size:14px;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);cursor:pointer}
+.plist button.on{border-color:var(--acc);color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Solace Mini case</h1>
+<p>A first layout of the printed case and everything inside it, to scale in millimetres. Dimensions come from SPEC.md and BOM.md. Part positions are a proposal.</p>
+</header>
+<main>
+<div id="view"><div class="hint">Drag to rotate · scroll or pinch to zoom · click a part</div><div id="err">The 3D view needs WebGL, which this browser didn't provide.</div></div>
+<aside>
+<section>
+<h2>View</h2>
+<div class="seg" role="group" aria-label="Camera">
+<button id="c-iso" data-cam="iso" class="on">3/4</button><button id="c-front" data-cam="front">Front</button><button id="c-side" data-cam="side">Side</button><button id="c-back" data-cam="back">Back</button>
+</div>
+<div class="sl"><label for="ex">Exploded</label><output id="exo">0 %</output><input id="ex" type="range" min="0" max="1" step="0.01" value="0"></div>
+<div class="tg">
+<label><input id="xr" type="checkbox"> X-ray case</label>
+<label><input id="cut" type="checkbox"> Cut in half</label>
+<label><input id="lb" type="checkbox" checked> Labels</label>
+</div>
+</section>
+<section>
+<h2>Key figures</h2>
+<div class="figs" id="figs"></div>
+</section>
+<section>
+<h2>Try other sizes</h2>
+<div class="sl"><label for="dp">Case depth</label><output id="dpo"></output><input id="dp" type="range" min="16" max="22" step="0.5" value="20.5"><small>20.5 mm fits the 6.0 mm 602060 cell with room to swell. Width stays 25 mm.</small></div>
+<div class="sl"><label for="mt">OLED module thickness</label><output id="mto"></output><input id="mt" type="range" min="4.5" max="7" step="0.1" value="6"><small>Unconfirmed: 6 mm comes from a similar module's drawing.</small></div>
+</section>
+<section id="sel"></section>
+<section>
+<h2>What the layout shows</h2>
+<ol id="find"></ol>
+</section>
+<section>
+<h2>Parts</h2>
+<div class="plist" id="plist"></div>
+<p class="note">The screen shows a sample Now Playing layout. Small chips are drawn as plain blocks.</p>
+</section>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view');
+let R;
+if(typeof THREE==='undefined'||!THREE.OrbitControls||!THREE.CSS2DRenderer){$('#err').textContent='The 3D library didn’t load. Check the connection and reload the page.';$('#err').style.display='grid'}
+else try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('#err').style.display='grid'}
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.setClearColor(0x000000,0);
+view.appendChild(R.domElement);
+const LR=new THREE.CSS2DRenderer();LR.domElement.className='labels';view.appendChild(LR.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,1,3000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;ctl.target.set(0,56,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x80868f,.85));
+const l1=new THREE.DirectionalLight(0xffffff,.75);l1.position.set(90,170,140);scene.add(l1);
+const l2=new THREE.DirectionalLight(0xffffff,.3);l2.position.set(-140,40,-90);scene.add(l2);
+
+const G={};['front','back','module','board','cap','battery'].forEach(k=>{G[k]=new THREE.Group();scene.add(G[k])});
+const EX={front:[0,0,22],back:[0,0,-22],module:[0,0,11],board:[0,0,0],cap:[0,16,0],battery:[0,0,-11]};
+
+let P={D:20.5,mod:6};
+try{const s=JSON.parse(localStorage.getItem('solace-case-v2')||'null');if(s&&s.D&&s.mod)P=s}catch(e){}
+
+const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:0,side:THREE.DoubleSide},o||{}));
+const lineM=new THREE.LineBasicMaterial({color:0x101114,transparent:true,opacity:.35});
+
+let parts=[],pick=[],sel=null,info={};
+
+function edges(m){const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),lineM);m.add(e)}
+function B(g,x0,x1,y0,y1,z0,z1,m){
+  const me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
+  me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);edges(me);g.add(me);return me}
+function Cy(g,r,len,axis,x,y,z,m,seg){
+  const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg||36),m);
+  if(axis==='x')me.rotation.z=Math.PI/2;if(axis==='z')me.rotation.x=Math.PI/2;
+  me.position.set(x,y,z);edges(me);g.add(me);return me}
+function ext(g,pts,holes,y0,y1,m){
+  const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));
+  (holes||[]).forEach(h=>s.holes.push(h));
+  const geo=new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:28});
+  geo.rotateX(Math.PI/2);geo.translate(0,y1,0);
+  const me=new THREE.Mesh(geo,m);edges(me);g.add(me);return me}
+function circ(x,z,r){const p=new THREE.Path();p.absarc(x,z,r,0,Math.PI*2,true);return p}
+function cells(a0,a1,b0,b1,holes){
+  const A=[a0,a1],Bs=[b0,b1],cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  holes.forEach(h=>{A.push(cl(h[0],a0,a1),cl(h[1],a0,a1));Bs.push(cl(h[2],b0,b1),cl(h[3],b0,b1))});
+  const u=v=>[...new Set(v)].sort((p,q)=>p-q),a=u(A),b=u(Bs),out=[];
+  for(let i=0;i<a.length-1;i++){let run=null;
+    for(let j=0;j<b.length-1;j++){
+      const ca=(a[i]+a[i+1])/2,cb=(b[j]+b[j+1])/2;
+      const hole=holes.some(h=>ca>h[0]&&ca<h[1]&&cb>h[2]&&cb<h[3]);
+      if(hole){if(run){out.push(run);run=null}continue}
+      if(run)run[3]=b[j+1];else run=[a[i],a[i+1],b[j],b[j+1]]}
+    if(run)out.push(run)}
+  return out}
+function part(name,group,dim,note,meshes,anchor,opt){
+  const mm=new Map();
+  meshes.forEach(m=>{if(!mm.has(m.material))mm.set(m.material,m.material.clone());m.material=mm.get(m.material);m.userData.p=name;pick.push(m)});
+  const p={name,group,dim,note,meshes,mats:[...mm.values()],isCase:!!(opt&&opt.isCase)};
+  if(anchor){const el=document.createElement('div');el.className='lab';el.textContent=name;
+    const o=new THREE.CSS2DObject(el);o.position.set(anchor[0],anchor[1],anchor[2]);G[group].add(o);p.label=o;p.el=el}
+  parts.push(p);return p}
+
+function screenTex(){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+  const tex=new THREE.CanvasTexture(cv);
+  const draw=()=>{const x=cv.getContext('2d'),f='Geist, system-ui, sans-serif';
+    x.fillStyle='#000';x.fillRect(0,0,1024,256);
+    x.fillStyle='#7c7c7c';x.font='500 26px '+f;x.fillText('FLAC 24/96',30,46);
+    x.textAlign='right';x.fillText('Volume 42',994,46);x.textAlign='left';
+    x.fillStyle='#f0f0f0';x.font='600 66px '+f;x.fillText('Night drive',30,130);
+    x.fillStyle='#9a9a9a';x.font='400 32px '+f;x.fillText('Sample artist · Sample album',30,180);
+    x.fillStyle='#2e2e2e';x.fillRect(30,212,964,8);x.fillStyle='#d6d6d6';x.fillRect(30,212,392,8);
+    x.fillStyle='#7c7c7c';x.font='500 24px '+f;x.fillText('1:42',30,250);x.textAlign='right';x.fillText('4:21',994,250);x.textAlign='left';
+    tex.needsUpdate=true};
+  draw();if(document.fonts)document.fonts.ready.then(draw);
+  tex.center.set(.5,.5);tex.rotation=-Math.PI/2;return tex}
+const TEX=screenTex();
+
+function build(){
+  Object.values(G).forEach(g=>{[...g.children].forEach(o=>{g.remove(o);o.traverse(n=>{if(n.geometry&&n.geometry!==undefined)n.geometry.dispose()})})});
+  parts=[];pick=[];
+  const W=25,D=P.D,t=1.2,c=2,e=1.5,Lc=102.2,zf=D/2,zIn=zf-t,mT=P.mod;
+  const modBot=zIn-mT,zb1=modBot-1.2,zb2=zb1-1.6,zs=zb2,bz=zb2-2.2;
+  const batTop=bz-.3,batBot=-zf+t+.2,batT=batTop-batBot;
+  const caseM=mat(0x3c3f45,{roughness:.85});
+  // ---- front shell
+  const win=[-7.8,7.8,21.4,75.1],usb=[zb1-.3,zb1+3.6,2.8,12.1];
+  const F=[];
+  cells(-W/2+c,W/2-c,e,Lc-e,[win]).forEach(q=>F.push(B(G.front,q[0],q[1],q[2],q[3],zf-t,zf,caseM)));
+  cells(zs,zf-c,e,Lc-e,[]).forEach(q=>F.push(B(G.front,-W/2,-W/2+t,q[2],q[3],q[0],q[1],caseM)));
+  cells(zs,zf-c,e,Lc-e,[usb]).forEach(q=>F.push(B(G.front,W/2-t,W/2,q[2],q[3],q[0],q[1],caseM)));
+  F.push(ext(G.front,[[-W/2,zf-c],[-W/2+c,zf],[-W/2+c,zf-t],[-W/2+t,zf-c]],null,e,Lc-e,caseM));
+  F.push(ext(G.front,[[W/2,zf-c],[W/2-t,zf-c],[W/2-c,zf-t],[W/2-c,zf]],null,e,Lc-e,caseM));
+  const outl=[[-W/2,-zf+c],[-W/2+c,-zf],[W/2-c,-zf],[W/2,-zf+c],[W/2,zf-c],[W/2-c,zf],[-W/2+c,zf],[-W/2,zf-c]];
+  const jz=zb1+2.6;
+  F.push(ext(G.front,outl,[circ(-4,jz,3.1)],0,e,caseM));
+  F.push(ext(G.front,outl,[circ(0,0,3.7)],Lc-e,Lc,caseM));
+  part('Front shell','front','25 × 102.2 mm, 1.2 mm walls','Holds the display window, both end walls, the USB-C opening, the jack hole and a U-slot for the encoder boss (the lid closes it). Printed in MJF PA12 or resin; see hardware/case.',F,null,{isCase:true});
+  // ---- back shell
+  const btnY=[86,77,68],btnH=btnY.map(y=>[zb2-3.15,zb2-.35,y-2.5,y+2.5]),sdH=[zb2-2.2,zb2-.05,20.5,33.5];
+  const Bk=[];
+  cells(-W/2+c,W/2-c,e,Lc-e,[]).forEach(q=>Bk.push(B(G.back,q[0],q[1],q[2],q[3],-zf,-zf+t,caseM)));
+  cells(-zf+c,zs,e,Lc-e,btnH).forEach(q=>Bk.push(B(G.back,-W/2,-W/2+t,q[2],q[3],q[0],q[1],caseM)));
+  cells(-zf+c,zs,e,Lc-e,[sdH]).forEach(q=>Bk.push(B(G.back,W/2-t,W/2,q[2],q[3],q[0],q[1],caseM)));
+  Bk.push(ext(G.back,[[-W/2,-zf+c],[-W/2+t,-zf+c],[-W/2+c,-zf+t],[-W/2+c,-zf]],null,e,Lc-e,caseM));
+  Bk.push(ext(G.back,[[W/2,-zf+c],[W/2-c,-zf],[W/2-c,-zf+t],[W/2-t,-zf+c]],null,e,Lc-e,caseM));
+  part('Back shell','back','25 × 99.2 mm lid','Drops in between the end walls. Has the three button openings and the microSD opening. A tongue at its bottom end hooks into the bottom wall; at the top, two M2 × 5 countersunk screws through the top wall go into heat-set inserts in the lid. The printable version is in hardware/case.',Bk,null,{isCase:true});
+  // ---- OLED module
+  const mY0=14,mY1=89.5,gl0=18,gl1=78.5;
+  const blk=mat(0x141518,{roughness:.5}),glass=mat(0x060708,{roughness:.15,metalness:.2}),grey=mat(0x8b8f96),ind=mat(0x2b2d31);
+  const Mo=[];
+  Mo.push(B(G.module,-9.5,9.5,gl0,gl1,zIn-1.6,zIn,glass));
+  Mo.push(B(G.module,-9.6,9.6,16,80.5,zIn-2,zIn-1.6,grey));
+  Mo.push(B(G.module,-9.675,9.675,mY0,mY1,zIn-3,zIn-2,blk));
+  const pH=Math.max(.6,mT-3);
+  Mo.push(B(G.module,2,6,80,84,zIn-3-pH,zIn-3,ind));
+  Mo.push(B(G.module,-5,-2,79,82,zIn-3-Math.min(.9,pH),zIn-3,ind));
+  Mo.push(B(G.module,-8,-5.5,60,62,zIn-3-Math.min(1,pH),zIn-3,ind));
+  Mo.push(B(G.module,-8.9,8.9,86.2,88.8,zb1,zIn-3,blk));
+  for(let i=0;i<7;i++)Mo.push(B(G.module,(i-3)*2.54-.32,(i-3)*2.54+.32,87.18,87.82,zb2-.8,zIn-2,mat(0xc9a24a,{metalness:.6,roughness:.35})));
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(12.78,51.18),new THREE.MeshBasicMaterial({map:TEX,toneMapped:false}));
+  scr.position.set(0,(gl0+gl1)/2,zIn+.02);G.module.add(scr);Mo.push(scr);
+  part('OLED module','module','75.5 × 19.35 × '+mT.toFixed(1)+' mm','2.08″ 256×64 SH1122 module with its own 12 V boost. The 7-pin header solders through the main board; the black block is the header spacer. Thickness is unconfirmed.',Mo,[0,48,zIn+1]);
+  // ---- main board and its parts
+  const pcb=mat(0xeceee9,{roughness:.55}),metal=mat(0xb9bdc3,{metalness:.7,roughness:.35}),ic=mat(0x1a1b1e,{roughness:.45}),dark=mat(0x050506);
+  part('Main board','board','22 × 90.3 × 1.6 mm, 4 layers','Runs the length of the stick under the display. Front side: jack, USB-C and low passives under the module. Back side: MCU, DAC, flash, power parts and the microSD socket.',[B(G.board,-11,11,1.7,92,zb2,zb1,pcb)],[11,40,zb1]);
+  part('3.5 mm jack','board','6.4 × 12 × 5.1 mm body + Ø5 nose','PJ-342 with a detect switch. Sits on the board front below the display module; its nose goes through the bottom wall.',[B(G.board,-7.2,-.8,1.8,13.8,zb1,zb1+5.1,ic),Cy(G.board,2.5,2,'y',-4,.8,jz,ic)],[-4,4,jz+3]);
+  part('USB-C','board','8.94 × 7.35 × 3.26 mm','TYPE-C-31-M-12, mounted at the board edge so the plug enters through the right side wall.',[B(G.board,2.95,10.3,3,11.94,zb1,zb1+3.26,metal),B(G.board,10.28,10.36,3.6,11.34,zb1+.6,zb1+2.66,dark)],[11,8,zb1+2]);
+  part('microSD socket','board','14.5 × 14.8 × 1.85 mm','TF-01A push-push socket on the board back. Its front ends 0.73 mm inside the right wall; the latched card sticks out 1.9 mm through the opening.',[B(G.board,-2.7,11.77,26.6,41.4,zb2-1.85,zb2,metal),B(G.board,11.69,11.79,28,40,zb2-1.6,zb2-.3,dark)],[12,34,zb2-3]);
+  const btn=mat(0x2b2d31),cap=mat(0x3c3f45,{roughness:.85});const Bt=[];
+  btnY.forEach(y=>{Bt.push(B(G.board,-11.3,-7.8,y-2.35,y+2.35,zb2-3.5,zb2,btn));Bt.push(B(G.board,-13,-11.3,y-2,y+2,zb2-3,zb2-.5,cap))});
+  part('Side buttons','board','Alps SKRT, 4.7 × 3.5 × 3.5 mm ×3','Power/lock (top), play/select, back, at 86, 77 and 68 mm from the bottom (9 mm pitch), in the upper part of the stick where the thumb rests. They sit on the board back above the battery, because the display module leaves only 1.6 mm beside it. Printed caps poke 0.5 mm out of the left wall.',Bt,[-13,btnY[1],zb2-2]);
+  part('MCU','board','LQFP-100, 16 × 16 × 1.4 mm','i.MX RT1021 on the board back, under the display.',[B(G.board,-6,10,47,63,zb2-1.4,zb2,ic)],null);
+  part('DAC and oscillators','board','QFN-40 5 × 5 mm + two 2.5 × 2 mm','CS43131 near the jack, with the 22.5792 and 24.576 MHz oscillators beside it, on the board back.',[B(G.board,-6.5,-1.5,6,11,zb2-.9,zb2,ic),B(G.board,1,3.5,6,8,zb2-.8,zb2,metal),B(G.board,1,3.5,9,11,zb2-.8,zb2,metal)],null);
+  part('Flash','board','SOIC-8 208 mil, 5.3 × 5.3 × 2 mm','W25Q128JV, the tallest chip on the board back. It sets the 2.2 mm clearance above the battery.',[B(G.board,0,5.3,66,71.3,zb2-2,zb2,ic)],null);
+  part('Power parts','board','About 8 × 8 mm area','Charger, 3.3 V buck-boost with its inductor, and the battery connector, on the board back near the top.',[B(G.board,0,3,76,78,zb2-1,zb2,ic),B(G.board,4,6.5,76,78.5,zb2-1.2,zb2,ind),B(G.board,0,2,80,81.8,zb2-.6,zb2,ic),B(G.board,1,6,87,89.5,zb2-2,zb2,mat(0xe8e3d6))],null);
+  // ---- end cap: encoder and knob
+  const ez=Math.min(6.7,zIn-.1),cz=Math.min(8,zIn-.4);
+  part('End-cap board','cap','20 × 16 × 1.6 mm, 2 layers','Small board at right angles to the main board. Carries only the encoder; a 4-wire link joins it to the main board.',[B(G.cap,-10,10,92.6,94.2,-cz,cz,pcb),B(G.cap,-4.6,4.6,92.45,92.6,-3.15,-.65,metal)],null);
+  part('Encoder','cap','Bourns PEC12R-4220F, 13.4 × 12.4 × 6.1 mm body','Vertical-shaft encoder with push switch, 20 mm shaft. Its 7 mm boss passes through a U-slot in the top wall.',[B(G.cap,-6.7,6.7,94.2,100.3,-6.2,6.2,metal),Cy(G.cap,3.5,5,'y',0,102.8,0,metal),Cy(G.cap,3,8.9,'y',0,109.75,0,metal)],[8,97,0]);
+  const kn=mat(0xc4c8cd,{metalness:.75,roughness:.32});
+  const orng=mat(0xff4f00,{roughness:.5});
+  part('Knob','cap','Ø16 × 11.2 mm','Turned aluminium or printed. Push switches between Volume and Scroll mode. The index line on top is filled in the accent orange.',[Cy(G.cap,8,11.2,'y',0,109.6,0,kn,64),B(G.cap,-.4,.4,115.1,115.25,1.8,7.3,orng)],[9,108,0]);
+  part('Accent collar','cap','Ø17 × 1.2 mm ring','A thin signal-orange ring between the case and the knob: the one spot of colour on the player, so it reads as Solace Mini at a glance. Printed separately in orange, or a painted or anodised washer.',[Cy(G.cap,8.5,1.2,'y',0,Lc+.2,0,orng,64)],[-10,Lc+.4,0]);
+  // ---- battery
+  const cT=6,fit=batT>=cT+.3,cb=batBot,cbm=mat(fit?0xaab4bf:0xd9534f,{metalness:.35,roughness:.4});
+  part('Battery','battery','602060: 6.0 × 20 × 60 mm, 800 mAh listed','Single-cell LiPo from a local Shopee seller (about RM17). It sits in the lower part of the stick behind the board, with its protection board folded at the top end; the side buttons sit above it. '+(fit?'Space at this depth: '+batT.toFixed(1)+' mm for the 6.0 mm cell.':'Does not fit at this depth: only '+batT.toFixed(1)+' mm of space for a 6.0 mm cell that needs about 6.3 mm.'),[B(G.battery,-10,10,2,62,cb,cb+cT,cbm),B(G.battery,-9,9,62,64.8,cb+1,cb+cT-1,mat(0x1f5a3b,{roughness:.55}))],[0,33,cb])
+  info={W,L:Lc+13,D,batT,bz,fit:batT>=6.3};
+  explode();xray();labels();renderUI();select(sel&&parts.find(p=>p.name===sel.name)||null);
+}
+
+function explode(){const k=+$('#ex').value;$('#exo').textContent=Math.round(k*100)+' %';
+  Object.keys(G).forEach(n=>G[n].position.set(EX[n][0]*k,EX[n][1]*k,EX[n][2]*k))}
+function xray(){const on=$('#xr').checked;parts.filter(p=>p.isCase).forEach(p=>p.mats.forEach(m=>{m.transparent=on;m.opacity=on?.16:1;m.depthWrite=!on;m.needsUpdate=true}))}
+function labels(){const on=$('#lb').checked;parts.forEach(p=>{if(p.label)p.label.visible=on})}
+const cutPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0);
+function cut(){R.clippingPlanes=$('#cut').checked?[cutPlane]:[]}
+
+function select(p){
+  if(sel)sel.mats.forEach(m=>{if(m.emissive)m.emissive.setHex(0)});
+  sel=p;
+  if(p)p.mats.forEach(m=>{if(m.emissive)m.emissive.setHex(0x7a2600)});
+  parts.forEach(q=>{if(q.el)q.el.classList.toggle('on',q===p)});
+  document.querySelectorAll('#plist button').forEach(b=>b.classList.toggle('on',p&&b.dataset.n===p.name));
+  const s=$('#sel');s.textContent='';
+  const h=document.createElement('h2');h.textContent='Selected part';s.appendChild(h);
+  if(!p){const q=document.createElement('p');q.textContent='Click a part in the model or in the list below.';s.appendChild(q);return}
+  const h3=document.createElement('h3');h3.textContent=p.name;
+  const d=document.createElement('div');d.className='dim';d.textContent=p.dim;
+  const n=document.createElement('p');n.textContent=p.note;
+  s.append(h3,d,n)}
+
+function renderUI(){
+  $('#dpo').textContent=P.D+' mm';$('#mto').textContent=P.mod.toFixed(1)+' mm';
+  const figs=[['25 × '+info.L.toFixed(0)+' × '+P.D,'mm'],[info.batT.toFixed(1)+' mm','battery space; the cell needs 6.3',!info.fit],['700–800 mAh','602060 cell, 800 listed',!info.fit],['18–28 h','playback, screen off',!info.fit]];
+  $('#figs').innerHTML=figs.map(f=>'<div class="'+(f[2]?'warn':'')+'"><b>'+f[0]+'</b><span>'+f[1]+'</span></div>').join('');
+  $('#find').innerHTML=[
+    '<b>The buttons and the battery share the space behind the board.</b> The display module is 19.35 mm wide inside a 22.6 mm cavity, leaving 1.6 mm per side, so the switches sit on the board back. The 20 mm-wide cell takes the lower 65 mm and the buttons sit above it, at 68, 77 and 86 mm.',
+    '<b>The cell sets the depth.</b> The 602060 is 6.0 mm thick and a LiPo needs about 0.3–0.5 mm to swell, so the case needs 20.5 mm. At '+P.D+' mm the stack (wall, module, gap, board, back-side parts) leaves '+info.batT.toFixed(1)+' mm'+(info.fit?'.':', too little for this cell.'),
+    '<b>Runtime:</b> 700–800 mAh at 28–38 mA with the screen off is about 18–28 h, around 21 h in typical use.',
+    '<b>Length is set by the stack along the stick:</b> jack and USB-C below the module (14 mm), the module (75.5 mm), then the encoder board and body (11 mm), plus end walls: a 102 mm body and an 11 mm knob.',
+    '<b>Lid fixing:</b> the battery fills the bottom corners, so the back lid hooks under the bottom end wall with a lip and two M2 screws hold the top end.',
+    '<b>Unconfirmed sizes:</b> module thickness ('+P.mod.toFixed(1)+' mm), the replacement jack, the encoder, and the real cell: measure it with its protection board and wires before fixing the case depth.'
+  ].map(x=>'<li>'+x+'</li>').join('');
+  $('#plist').innerHTML=parts.map(p=>'<button type="button" data-n="'+p.name+'">'+p.name+'</button>').join('');
+}
+
+const views={iso:[150,95,190],front:[0,56,280],side:[280,56,0],back:[-60,56,-270]};
+function camTo(k){const v=views[k];cam.position.set(v[0],v[1],v[2]);ctl.target.set(0,56,0);ctl.update();
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.cam===k))}
+
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);LR.setSize(w,h);cam.aspect=w/h;
+  cam.fov=w/h<.75?42:30;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+R.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,cam);
+  const xr=$('#xr').checked,cutOn=$('#cut').checked;
+  const hit=ray.intersectObjects(pick,false).find(h=>{const p=parts.find(q=>q.name===h.object.userData.p);
+    if(!p)return false;if(xr&&p.isCase)return false;if(cutOn&&h.point.x>0)return false;return true});
+  select(hit?parts.find(q=>q.name===hit.object.userData.p):null)});
+
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>camTo(b.dataset.cam)));
+$('#ex').addEventListener('input',explode);
+$('#xr').addEventListener('change',xray);
+$('#lb').addEventListener('change',labels);
+$('#cut').addEventListener('change',()=>{cut();if($('#cut').checked)camTo('side')});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(parts.find(p=>p.name===b.dataset.n))});
+const save=()=>{try{localStorage.setItem('solace-case-v2',JSON.stringify(P))}catch(e){}};
+$('#dp').addEventListener('input',e=>{P.D=+e.target.value;save();build()});
+$('#mt').addEventListener('input',e=>{P.mod=+e.target.value;save();build()});
+$('#dp').value=P.D;$('#mt').value=P.mod;
+
+build();camTo('iso');size();
+(function loop(){ctl.update();R.render(scene,cam);LR.render(scene,cam);requestAnimationFrame(loop)})();
+}
+}
+</script>
+</body>
+</html>

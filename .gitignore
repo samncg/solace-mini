@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+
+# KiCad per-user state, backups and history
+*.kicad_prl
+*.bak
+*-backups/
+.history/
+fp-info-cache
+
+# Manufacturer datasheets (copyrighted, download them from the vendors)
+hardware/datasheets/
+
+# EasyEDA/LCSC part data: its licence doesn't allow redistribution
+hardware/parts/
+hardware/tools/
+
+# Large generated DRC dumps (the .rpt summaries are kept)
+hardware/main/drc.json
+hardware/panel/drc.json
+hardware/gen/drc.json
+
+# Generated netlists (rebuilt by build_sch.sh; they record local file paths)
+*.net

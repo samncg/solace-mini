@@ -1,0 +1,24 @@
+** Drc report for solace_endcap.kicad_pcb **
+** Created on 2026-12-12T23:01:55 **
+** Report includes: Errors, Warnings **
+
+** Found 2 DRC violations **
+[lib_footprint_mismatch]: Footprint 'PEC12R' does not match copy in library 'SolaceMini'
+    Local override; warning
+    @(111.0000 mm, 108.0000 mm): Footprint SW4
+[lib_footprint_mismatch]: Footprint 'WirePads_1x04_P2.54_SMD' does not match copy in library 'SolaceMini'
+    Local override; warning
+    @(111.0000 mm, 109.9000 mm): Footprint J7
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
