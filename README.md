@@ -13,6 +13,7 @@
   <img alt="KiCad 10" src="https://img.shields.io/badge/KiCad-10-314CB0">
   <img alt="MCU: i.MX RT1021" src="https://img.shields.io/badge/MCU-i.MX%20RT1021-1f6feb">
   <img alt="DAC: CS43131" src="https://img.shields.io/badge/DAC-CS43131-555">
+  <img alt="License: CERN-OHL-S-2.0 and MIT" src="https://img.shields.io/badge/license-CERN--OHL--S--2.0%20%2B%20MIT-2ea44f">
 </p>
 
 <p align="center">
@@ -88,6 +89,8 @@ hardware/
   case/               CadQuery case generator, STEP/STL outputs and renders
   art/                the portrait and board previews
 docs/                 icon
+LICENSE               CERN-OHL-S-2.0 (hardware)
+LICENSE-MIT           MIT (scripts)
 ```
 
 ## Building
@@ -122,4 +125,14 @@ and aren't included here.
 
 ## License
 
-No license has been chosen yet, so all rights are reserved for now.
+Solace Mini is open hardware.
+
+- **Hardware** (everything under `hardware/` except the scripts, plus `docs/`): schematics, board
+  layouts, footprints, 3D models, production files, case models and artwork are licensed under the
+  [CERN Open Hardware Licence Version 2 – Strongly Reciprocal](LICENSE) (CERN-OHL-S-2.0). If you
+  make and share a modified version, you must share its source too.
+- **Software** (the `*.py` and `*.sh` scripts and `case-model/`): [MIT](LICENSE-MIT).
+
+Source location: <https://github.com/samncg/solace-mini>
+
+Copyright © 2026 samncg.
